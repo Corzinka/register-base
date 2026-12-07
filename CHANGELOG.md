@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.5.1](https://github.com/if1t/register-base/compare/v1.4.1...v1.5.0) (2026-12-07)
+
+### 🐞 Bug Fixes
+
+- Исправление сворачивания меню при переходе ([3693db90](https://github.com/Corzinka/register-base/commit/3693db9078f22b948339655f3a7a4c99bd640ac9))
+
 ## [1.5.0](https://github.com/if1t/register-base/compare/v1.4.1...v1.5.0) (2026-11-02)
 
 ### 🚀 Features
