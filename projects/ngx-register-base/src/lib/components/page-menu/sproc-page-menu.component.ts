@@ -9,6 +9,7 @@ import {
   input,
   OnInit,
   signal,
+  untracked,
 } from '@angular/core';
 import {
   EPageMenuIconsSrc,
@@ -110,8 +111,11 @@ export class SprocPageMenuComponent implements OnInit {
     effect(
       () => {
         const menuItems = this.menuItems();
-        this.buildMenu(menuItems);
-        this._findActiveSection();
+        // Реагируем только на смену menuItems, остальные сигналы не отслеживаем
+        untracked(() => {
+          this.buildMenu(menuItems);
+          this._findActiveSection();
+        });
       },
       { allowSignalWrites: true }
     );
@@ -291,14 +295,29 @@ export class SprocPageMenuComponent implements OnInit {
     }
 
     if (this.isMenuOpened) {
-      this.toggleItem(routeItem);
+      // В развернутом меню только раскрываем путь до пункта (без toggle),
+      // чтобы повторный вызов не сворачивал уже раскрытые пункты
+      this.expandPath(routeItem);
     }
 
     this.selectedSection.set(routeItem.code ?? '');
   }
 
+    private expandPath(item: INavigation): void {
+    const codes = [item.code, ...this.getParents(item).map((parent) => parent.code)];
+
+    this.expandedIds.update((current) => {
+      const copy = new Set<string>(current);
+      for (const code of codes) {
+        copy.add(code);
+      }
+      return copy;
+    });
+  }
+
   private _findActiveSection(): void {
-    this.findActiveSection()(this.resetSelection, this.findRoute);
+    // Колбэки привязываем к контексту компонента, иначе this внутри них undefined
+    this.findActiveSection()(this.resetSelection.bind(this), this.findRoute.bind(this));
   }
 
   private getParents(item: INavigation): INavigation[] {
@@ -314,7 +333,11 @@ export class SprocPageMenuComponent implements OnInit {
   }
 
   private resetSelection(): void {
-    this.expandedIds.set(new Set<string>());
+    // В развернутом меню раскрытые пункты не сбрасываем, только выделение.
+    // Для свернутого меню поведение прежнее.
+    if (this.isMenuClosed) {
+      this.expandedIds.set(new Set<string>());
+    }
     this.selectedSection.set('');
   }
 
